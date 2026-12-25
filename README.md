@@ -1,6 +1,6 @@
 # patch-prospector
 
-A Claude Code plugin that finds a real defect in an open source project, fixes it with a test, and drafts the issue and the pull request. It submits them after checks, and by default only after you agree.
+A Claude Code plugin that finds a real defect in a project, fixes it with a test, and drafts the issue and the pull request. It submits them after checks, and by default only after you agree.
 
 This is an early version. So far it has been used only with Java projects.
 
