@@ -1,0 +1,66 @@
+# Example profile for a made-up repository. See ../README.md for every key.
+
+# --- Repository ---
+upstream: example-org/widget
+fork_owner: your-github-id
+repo_dir: /path/to/widget
+default_branch: main
+module_format: path
+java_version: 17
+authority_docs: [CONTRIBUTING.md, AGENTS.md]
+
+# --- Build ---
+build_format: ./mvnw spotless:apply -pl {module}
+build_lint: ./mvnw checkstyle:check -pl {module}
+build_unit_test: ./mvnw test -pl {module} -Dtest={test}
+build_verify: ./mvnw verify -pl {module}
+build_verify_full: ./mvnw verify
+
+# --- Conventions ---
+pr_title_style: imperative-sentence
+pr_title_max_chars: 70
+issue_title_style: imperative-sentence
+issue_linkage: "Fixes #N"
+issue_before_pr: true
+branch_naming: slug
+test_framework: junit5-assertj
+test_class_suffix: Test
+test_method_prefix: should
+comments_policy: explain-why-only
+line_length_max: 120
+license_header_required: true
+forbidden_syntax_grep: '\.getFirst\(\)|\.getLast\(\)|\.reversed\(\)|case null'
+extra_artifact: changelog
+extra_artifact_file: CHANGELOG.md
+
+# --- What to avoid ---
+sensitive_areas: [widget-api/, "**/pom.xml", .github/, LICENSE]
+spec_gate_types: [wire-format-change, public-api-change]
+discussion_required_paths: [widget-protocol/]
+reject_types: [style-only, dependency-bump, mass-refactoring]
+excluded_paths: [.claude/]
+
+# --- Submission ---
+draft: false
+open_pr_cap: 3
+human_required: false
+post_submit_update: new-commit
+review_model: one-maintainer-approval
+
+# --- AI policy ---
+ai_disclosure: required
+ai_disclosure_where: [commit]
+ai_disclosure_format: "Assisted-by: Claude Code"
+ai_disclosure_source: https://example.org/widget/ai-policy
+policy_source: https://example.org/widget/ai-policy
+policy_checked: "2026-01-15: AI use is allowed and must be named in the commit message."
+policy_accepted: "2026-01-15: The policy recommends asking in the forum first. Small bug fixes go straight to a pull request."
+
+# --- Locations (empty = default place in the work folder) ---
+runs_dir:
+learnings_file:
+worktrees_dir:
+
+# --- Rules for this project only ---
+# Why: reviewers cannot judge a visual change from the diff.
+rule_ui_screenshots: "Attach before and after screenshots to a change that affects the UI."

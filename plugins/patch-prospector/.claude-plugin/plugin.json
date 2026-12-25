@@ -1,0 +1,22 @@
+{
+  "name": "patch-prospector",
+  "version": "0.3.0",
+  "description": "Find a real defect in an open source project, fix it with a test, draft the PR, and submit it after checks.",
+  "author": { "name": "thswlsqls" },
+  "license": "Apache-2.0",
+  "keywords": ["open-source", "contribution", "pull-request", "code-review"],
+  "userConfig": {
+    "work_dir": {
+      "type": "directory",
+      "title": "Work directory",
+      "description": "Absolute path of the folder that holds project profiles, run results, and learnings. It survives plugin updates.",
+      "required": true
+    },
+    "unattended_projects": {
+      "type": "string",
+      "title": "Projects allowed to submit unattended",
+      "description": "Comma-separated owner/repo list. Issues and pull requests for these projects are created without asking. Leave empty to confirm every submission.",
+      "default": ""
+    }
+  }
+}

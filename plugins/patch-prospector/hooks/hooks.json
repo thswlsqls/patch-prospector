@@ -1,0 +1,17 @@
+{
+  "description": "Ask a person before an issue or pull request is created for a registered project",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}\"/scripts/guard.sh || exit 1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

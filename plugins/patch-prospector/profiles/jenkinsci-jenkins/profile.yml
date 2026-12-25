@@ -1,0 +1,110 @@
+# Profile for jenkinsci/jenkins. Every key is explained in ../README.md.
+# The values come from public project documents, checked in December 2026. /patch-prospector:init copies this
+# file, fills in fork_owner and repo_dir, and checks that the rest still matches the repository.
+
+# --- Repository ---
+upstream: jenkinsci/jenkins
+fork_owner:
+repo_dir:
+default_branch: master
+module_format: path
+java_version: 21
+authority_docs: [CONTRIBUTING.md, .github/PULL_REQUEST_TEMPLATE.md]
+
+# --- Build ---
+# There is no Maven wrapper. CONTRIBUTING.md asks for JDK 21 or 25 and Maven 3.9.6 or later. If `mvn -v`
+# shows another JDK, put JAVA_HOME=<path of JDK 21> in front of every command.
+build_format: mvn spotless:apply -pl {module}
+build_lint: mvn spotless:check -pl {module}
+build_unit_test: mvn -am -pl {module} -Plight-test test -Dtest={test} -Dsurefire.failIfNoSpecifiedTests=false
+# Only the module `test` has the Maven profile light-test, which skips its tests. For any other module Maven
+# warns that the profile does not exist and runs the unit tests of the module.
+# The whole build is left to CI, so build_verify_full stays empty.
+build_verify: mvn -am -pl {module} -Plight-test clean test
+build_verify_full:
+
+# --- Conventions ---
+pr_title_style: imperative-sentence
+# Last 400 commits of master on 2026-12-24, without the number that GitHub adds: p50 52, p95 80, max 103.
+# With that number p95 is 89, which is where 90 comes from. Four of the 400 are longer than 90.
+pr_title_max_chars: 90
+issue_title_style: "[BUG] or [FEATURE], then one descriptive sentence"
+issue_linkage: "Fixes #N"
+issue_before_pr: true
+branch_naming: slug
+test_framework: "JUnit with the assertion library that the neighboring tests use"
+extra_artifact: none
+extra_artifact_file:
+
+# --- Limits that differ from rules.yml ---
+# One contribution per run: a rejected pull request costs more than a skipped one.
+max_per_run: 1
+complete_all: false
+# The form has fixed text that counts as words, such as "/label bug" and "@mention".
+pr_max_words: 220
+
+# --- What to avoid ---
+sensitive_areas: [core/src/main/java/hudson/model, core/src/main/java/jenkins/security, core/src/main/java/hudson/security, core/src/main/java/jenkins/model/Jenkins.java, core/src/main/resources, bom, pom.xml, Jenkinsfile]
+spec_gate_types:
+discussion_required_paths:
+reject_types: [public-api-removal, mixed-refactoring-and-feature, unrelated-reformatting, documentation-for-jenkins.io]
+excluded_paths: [.claude/]
+
+# --- Submission ---
+draft: false
+# Issue #26359 allows 1 + sqrt(merged pull requests), rounded down: 1 for a newcomer, 2 from 1 merged,
+# 3 from 4 merged. Set the number that fits you.
+open_pr_cap: 1
+human_required: false
+post_submit_update: new-commit
+review_model: one-approval-then-waiting-time
+
+# --- AI policy ---
+ai_disclosure: none
+ai_disclosure_where:
+ai_disclosure_format:
+ai_disclosure_source:
+policy_source: "No policy of the project for code contributions. Searched on 2026-12-24: jenkinsci/jenkins (CONTRIBUTING.md, PR template, docs/, whole tree), jenkinsci/.github, jenkinsci/governance, jenkinsci/jep, https://www.jenkins.io/project/governance/, https://www.jenkins.io/participate/code/, community.jenkins.io, cdfoundation/toc, cdfoundation/foundation, cdfoundation/.github. Related: https://www.linuxfoundation.org/legal/generative-ai (parent foundation) and https://www.jenkins.io/projects/gsoc/gsoc-ai-policy/ (Google Summer of Code only)"
+policy_checked: "2026-12-24: The project has no AI policy for code contributions and asks for no disclosure. The Linux Foundation, to which Jenkins belongs through the CD Foundation, allows AI-generated content, asks for no disclosure, and wants the terms of the tool and any third-party material in the output to fit the license of the project. The Google Summer of Code page asks its participants to understand, verify and defend the code, asks for no disclosure line, and warns, then bans, for misuse. The governance meeting of 2026-04-13 asked whether to add an AI policy to the governance document and recorded no decision."
+policy_accepted:
+
+# --- Locations (empty = default place in the work folder) ---
+runs_dir:
+learnings_file:
+worktrees_dir:
+
+# --- Project rules: finding and reviewing ---
+# Why: Jenkins keeps old plugins working, so a removal is not merged as a small fix.
+rule_backward_compatibility: 'Never remove or break a public API. Deprecate it with @Deprecated(since = "TODO"), or with forRemoval = true as well. During review, a candidate that breaks a public API and cannot be done as a deprecation gets NO-GO.'
+# Why: the submitter checklist asks for it.
+rule_new_public_api: "New public classes, fields and methods get @Restricted or a Javadoc line `@since TODO`. Maintainers fill in the version."
+# Why: user documentation lives in the separate repository jenkins.io.
+rule_docs_elsewhere: "Before scoring, drop candidates that only add documentation or examples. Corrections of Javadoc and of help files inside this repository are fine."
+# Why: a link can look broken in the source and still work on GitHub.
+rule_render_target: "Judge a broken anchor or link where the file is really rendered. GitHub gives AsciiDoc headings IDs such as `issue-triage`, not `_issue_triage`. If the link works there, it is not a defect."
+# Why: reviewers ask where in Jenkins they can see the defect.
+rule_ui_reachability: "For a frontend candidate, name the core page, Jelly file or generated markup that runs the faulty code. If only an artificial test page can show the defect, it is latent-only."
+# Why: a closed pull request is not always a rejection, and a wrong entry in section 2 spoils later scores.
+rule_closed_pull_requests: "When a pull request was closed without a merge, record `withdrawn, not rejected` in section 2 if the author closed it or the comment says `Closing per #26359`. Record `rejected` only if a maintainer turned down the change itself."
+
+# --- Project rules: implementing ---
+# Why: the Content Security Policy item of the submitter checklist.
+rule_csp: "UI changes add no inline script, no inline event handler such as onclick and no eval. Put the code into a JavaScript file and bind the events there."
+# Why: the light-test profile skips the module `test` and still reports success.
+rule_test_module: "For tests in the module `test`, build_unit_test and build_verify prove nothing. First run `mvn -am -pl war,bom -Pquick-build clean install`, then `mvn -am -pl test test -Dtest=<class>#<method> -DskipTests=false -Dsurefire.failIfNoSpecifiedTests=false`, and check in the log that the test ran and was not skipped."
+# Why: these files are not covered by the Maven commands above, and there is no package.json in war/.
+rule_frontend_checks: "For changes in src/main/js, src/main/scss or war/src/main/webapp, run in the root of the worktree: `corepack yarn install --immutable`, then `corepack yarn eslint <files>` and `corepack yarn prettier --check <files>` for JavaScript, or `corepack yarn stylelint <files>` for styles. stylelint does not notice an undefined var(--name), so search for its definition."
+# Why: sleeping tests are unreliable, and the Acceptance Test Harness is a separate repository with a long setup.
+rule_test_limits: "Test the input that failed and one that already worked. No Thread.sleep in tests. Do not write or run tests of the Acceptance Test Harness, only say in `Testing done` that they were not run. For a wide change, also run build_verify with -Psmoke-test instead of -Plight-test."
+
+# --- Project rules: drafts and submission ---
+# Why: the changelog generator reads the sections, and issue #26359 says not to delete any part of the form.
+rule_pr_form: "Keep every heading of the pull request form in its order, also when a section does not apply. Write N/A there. Leave the maintainer checklist and `@mention` as they are."
+# Why: without the label command the pull request has no changelog category and cannot be merged.
+rule_changelog: "Fill in `/label` with one of bug, major-bug, rfe, major-rfe, regression-fix, developer, dependencies, internal, localization, removed or skip-changelog. Add web-ui after a comma for changes in the web UI. The changelog entry is one imperative sentence without an issue number. The candidate document names the category under `Extra artifact`."
+# Why: the pull request form asks for them, and reviewers cannot judge a visual change from the diff.
+rule_screenshots: "A change that is visible in the UI needs screenshots of a running Jenkins before and after it. The contributor saves them next to the run folders as screenshots/pr-draft-<slug>/before-<what>.png and after-<what>.png, and lists the paths as `- Screenshots:` in the submission notes. If a shot shows a test page instead of Jenkins, say so. If nothing visible changes, write N/A and the reason in the section."
+# Why: gh cannot upload images. Raw links to a commit in the fork work.
+rule_screenshot_links: "Before the final check in submit, a draft whose notes list screenshots needs image links under `Before` and `After`, otherwise hold it. Put only the images into a commit without parents, using git hash-object, git mktree and git commit-tree, push it to the fork as the branch assets/pr-<slug>-screenshots, and link https://raw.githubusercontent.com/<fork_owner>/jenkins/<commit>/<file>. Check that each link returns 200. Never delete an assets/ branch, because the merged pull request still shows its images."
+# Why: this message looks like a problem with the token.
+rule_pr_limit_error: "If creating a pull request fails with `does not have the correct permissions to execute CreatePullRequest`, the limit for open pull requests is reached. Hold the draft and count again. Do not change the login or the token."
