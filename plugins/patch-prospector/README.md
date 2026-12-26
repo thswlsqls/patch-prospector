@@ -75,12 +75,14 @@ A hook asks you each time Claude is about to run `gh issue create` or `gh pr cre
 
 The push to your fork comes before the question about the pull request, and the hook does not ask about it.
 
+The hook also refuses a command that would run text from GitHub about a registered project as code, such as `gh pr view 1 | bash`, because other people write that text. This applies to unattended projects too. It does not follow the text through a variable, a file, a heredoc, `> >(...)`, `xargs` or a loop.
+
 ### What the hook does not catch
 
 **The hook prevents submitting by mistake. It does not stop anyone, or any model, that works around it on purpose.** It reads the text of Bash commands, so it misses:
 
 - commands inside a script file, `bash -c '...'`, `eval '...'`, or a heredoc that is passed to a shell or contains `$(...)`
-- `gh` or `pr create` in a variable or behind an alias, and `gh` after a command that the hook does not know, such as `nice`
+- `gh` or `pr create` in a variable or behind an alias, and `gh` after a command that the hook does not know, such as `caffeinate`
 - issues and pull requests that are created with `gh api`, or with a tool other than Bash, such as an MCP server
 - some cases where the project is not clear from the command: `-R "$REPO"` or `cd "$DIR"` with a variable, `cd -`, `popd`, or `GH_REPO=` without `export`
 - every command, if the hook fails or takes longer than 10 seconds, or if the work folder is not set
@@ -117,7 +119,7 @@ echo '{"unattended_projects": "owner/repo"}' | claude plugin configure patch-pro
 
 - Issues and pull requests appear in public under your account, and nobody has read them. You answer for them, and they cost the maintainers time.
 - Some projects require that a person reviews the change, or do not accept unreviewed AI contributions. Check their policy. With `human_required: true` in the profile, the hook asks even if the project is listed. `init` sets it if it finds such a rule.
-- For a listed project the hook does nothing. Only your permission mode and rules are left.
+- For a listed project the hook does not ask about submissions. Only your permission mode and rules are left.
 - `submit` deletes a draft that it proves wrong, with its worktree and branch, without asking.
 
 ## License

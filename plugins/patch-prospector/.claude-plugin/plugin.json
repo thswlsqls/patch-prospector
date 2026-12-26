@@ -1,6 +1,6 @@
 {
   "name": "patch-prospector",
-  "version": "0.3.0",
+  "version": "0.3.4",
   "description": "Find a real defect in an open source project, fix it with a test, draft the PR, and submit it after checks.",
   "author": { "name": "thswlsqls" },
   "license": "Apache-2.0",

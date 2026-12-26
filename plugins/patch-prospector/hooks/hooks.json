@@ -1,5 +1,5 @@
 {
-  "description": "Ask a person before an issue or pull request is created for a registered project",
+  "description": "Ask a person before an issue or pull request is created for a registered project, and refuse to run text from GitHub as code",
   "hooks": {
     "PreToolUse": [
       {
